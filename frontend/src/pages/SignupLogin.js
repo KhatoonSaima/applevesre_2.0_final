@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "../styles/SignupLogin.css";
 
 export default function SignupLogin() {
@@ -9,23 +10,46 @@ export default function SignupLogin() {
   const [forgotPassword, setForgotPassword] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (forgotPassword) {
       alert("Password reset link sent to your email!");
-    } else if (isLogin) {
-      alert("Login successful!");
-      navigate("/"); // redirect to home after login
-    } else {
-      alert("Signup successful!");
-      navigate("/");
+      return;
+    }
+
+    try {
+      if (isLogin) {
+        // For now, just simulate login (we’ll add backend later)
+        alert("Login successful!");
+        navigate("/");
+      } else {
+        // Signup request to backend
+        const response = await axios.post("http://localhost:5000/signup", {
+          email,
+          password,
+        });
+
+        alert(response.data.message || "Signup successful!");
+        navigate("/");
+      }
+    } catch (error) {
+      console.error("Signup error:", error);
+      alert(error.response?.data?.message || "Something went wrong!");
     }
   };
 
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h2>{forgotPassword ? "Forgot Password" : isLogin ? "Login" : "Sign Up"}</h2>
+        <h2>
+          {forgotPassword
+            ? "Forgot Password"
+            : isLogin
+            ? "Login"
+            : "Sign Up"}
+        </h2>
+
         <form onSubmit={handleSubmit}>
           <input
             type="email"
@@ -34,6 +58,7 @@ export default function SignupLogin() {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
+
           {!forgotPassword && (
             <input
               type="password"
@@ -59,18 +84,17 @@ export default function SignupLogin() {
               Forgot Password?
             </p>
           )}
+
           {forgotPassword && (
             <p onClick={() => setForgotPassword(false)} className="link">
               Back to Login
             </p>
           )}
+
           {!forgotPassword && (
             <p>
               {isLogin ? "Don’t have an account?" : "Already have an account?"}{" "}
-              <span
-                className="link"
-                onClick={() => setIsLogin(!isLogin)}
-              >
+              <span className="link" onClick={() => setIsLogin(!isLogin)}>
                 {isLogin ? "Sign Up" : "Login"}
               </span>
             </p>

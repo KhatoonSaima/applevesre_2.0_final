@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import './createApple.css';
+import axios from 'axios';
+import Papa from 'papaparse'; // CSV parser
 
 export default function CreateApple() {
   const [step, setStep] = useState(0);
@@ -42,6 +44,40 @@ export default function CreateApple() {
     setUploadedFiles([]);
     setUploadComplete(false);
     setError('');
+  };
+
+  // Function to read CSV contents and send to backend
+  const submitToBackend = async () => {
+    try {
+      let apples = [];
+
+      // Read each uploaded CSV file
+      for (const file of uploadedFiles) {
+        const text = await file.text();
+        const parsed = Papa.parse(text, { header: true });
+
+        // ✅ Validation: Only include rows with both name and color
+        parsed.data.forEach(row => {
+          if (row.name && row.color) {
+            apples.push({ name: row.name, color: row.color });
+          }
+        });
+      }
+
+      if (apples.length === 0) {
+        alert("❌ No valid apple data found in CSV files.");
+        return;
+      }
+
+      // Send valid apples to backend
+      const response = await axios.post("http://localhost:5000/add-apple", { apples });
+      console.log(response.data);
+      alert("🎉 Resources submitted successfully to backend!");
+      handleRestart(); // Reset after successful submit
+    } catch (err) {
+      console.error(err);
+      alert("❌ Error submitting to backend");
+    }
   };
 
   return (
@@ -109,7 +145,7 @@ export default function CreateApple() {
               <h3>Instructions:</h3>
               <ul>
                 <li>Only <b>.csv</b> files are accepted.</li>
-                <li>Make sure each row follows the correct format.</li>
+                <li>Make sure each row follows the correct format: <b>name,color</b>.</li>
               </ul>
             </div>
 
@@ -181,7 +217,7 @@ export default function CreateApple() {
               </button>
               <button
                 className="btn-primary"
-                onClick={() => alert('🎉 Resources submitted successfully!')}
+                onClick={submitToBackend} // ✅ Sends only valid rows to backend
               >
                 Final Submit
               </button>
