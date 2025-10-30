@@ -15,6 +15,11 @@ import CreateApple from './pages/CreateApple';
 import SignupLogin from "./pages/SignupLogin";
 import './App.css';
 
+
+import LibraryV2 from "./pages/LibraryV2"; // ✅ new page you created
+import Blogs from "./pages/Blogs";
+
+
 // Protected Route Component for Admin
 const ProtectedAdminRoute = ({ children }) => {
   const isAdmin = localStorage.getItem('isAdmin') === 'true';
@@ -189,6 +194,13 @@ function App() {
       />
 
       <Routes>
+
+        {/* ✅ New Library Page */}
+          <Route path="/library" element={<LibraryV2 />} />
+        
+        {/* ✅ Blogs Page */}
+        <Route path="/blogs" element={<Blogs />} />
+
         {/* ✅ Signup/Login Page */}
         <Route path="/signup-login" element={<SignupLogin setIsAdmin={setIsAdmin} />} />
 
